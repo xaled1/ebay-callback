@@ -1,0 +1,13 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width">
+<title>Signing in…</title>
+<script>
+  // eBay appended ?code=...&expires_in=...  Forward it verbatim to the app.
+  var q = window.location.search; // includes leading "?"
+  var target = "ebaybulksell://oauth" + q;
+  window.location.replace(target);
+</script>
+<p>Returning to the app… <a id="manual" href="#">tap here if it doesn't</a></p>
+<script>
+  document.getElementById("manual").href = "ebaybulksell://oauth" + window.location.search;
+</script>
