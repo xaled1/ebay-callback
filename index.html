@@ -1,13 +1,31 @@
 <!doctype html>
-<meta name="viewport" content="width=device-width">
-<title>Signing in…</title>
-<script>
-  // eBay appended ?code=...&expires_in=...  Forward it verbatim to the app.
-  var q = window.location.search; // includes leading "?"
-  var target = "ebaybulksell://oauth" + q;
-  window.location.replace(target);
-</script>
-<p>Returning to the app… <a id="manual" href="#">tap here if it doesn't</a></p>
-<script>
-  document.getElementById("manual").href = "ebaybulksell://oauth" + window.location.search;
-</script>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signing in…</title>
+</head>
+<body>
+  <p id="msg">Returning to the app…</p>
+  <p><a id="manual" href="#" style="display:none">Tap here to continue</a></p>
+  <script>
+    // eBay redirects here after consent with ?code=<urlencoded>&expires_in=...
+    // On cancel/error there is no code (eBay may send error / error_description).
+    var params = new URLSearchParams(window.location.search);
+    var hasCode = params.has("code");
+    var target = "ebaybulksell://oauth" + window.location.search;
+
+    if (hasCode || params.has("error")) {
+      // Forward verbatim so the in-app auth session closes and the app can act.
+      var link = document.getElementById("manual");
+      link.href = target;
+      link.style.display = "inline";          // fallback if auto-redirect is blocked
+      window.location.replace(target);        // preserves the URL-encoded code
+    } else {
+      // Nothing useful to forward — don't launch a broken deep link.
+      document.getElementById("msg").textContent =
+        "Sign-in was not completed. You can close this window.";
+    }
+  </script>
+</body>
+</html>
